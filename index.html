@@ -3,1212 +3,723 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuclear Clicker - Ultimate Edition</title>
+    <title>Nuclear Clicker - Ultimate Quest Edition</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-dark: #050a15; --bg-panel: #0f172a; --border: #334155;
+            --gold: #FFD700; --cyan: #06b6d4; --green: #10b981; --red: #ef4444; --purple: #8b5cf6;
         }
-
         body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            min-height: 100vh;
-            color: white;
-            overflow-x: hidden;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(160deg, var(--bg-dark) 0%, #111827 50%, #1e293b 100%);
+            min-height: 100vh; color: #e2e8f0; overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
+        .container { max-width: 1200px; margin: 0 auto; padding: 25px; }
         h1 {
-            text-align: center;
-            font-size: 3em;
-            margin-bottom: 20px;
-            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
-            animation: glow 2s ease-in-out infinite alternate;
-        }
-
-        @keyframes glow {
-            from { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff6b6b; }
-            to { text-shadow: 0 0 20px #fff, 0 0 30px #ff6b6b, 0 0 40px #ff6b6b; }
+            text-align: center; font-size: 2.5em; margin: 20px 0;
+            background: linear-gradient(90deg, var(--gold), #FF6B35, var(--gold));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            letter-spacing: 2px;
         }
 
         .counter {
-            text-align: center;
-            font-size: 2.5em;
-            margin-bottom: 30px;
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
+            text-align: center; font-size: 2.2em; margin-bottom: 15px;
+            background: rgba(255,255,255,0.05); padding: 20px;
+            border-radius: 16px; backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,215,0,0.2);
         }
-
-        .counter span {
-            color: #ffd700;
-            font-weight: bold;
+        .counter span { color: var(--gold); font-weight: 800; }
+        .iq-bar {
+            text-align: center; font-size: 1.4em; margin-bottom: 20px; padding: 12px;
+            background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3);
+            border-radius: 12px; color: #67e8f9;
         }
-
-        .game-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 30px;
-        }
-
-        .bomb-container {
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-
-        .bomb-container:active {
-            transform: scale(0.95);
-        }
-
-        .bomb {
-            width: 250px;
-            height: 350px;
-            background: linear-gradient(145deg, #2c3e50 0%, #34495e 100%);
-            border-radius: 50% 50% 40% 40%;
-            position: relative;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 -10px 30px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: pulse 2s infinite;
-            transition: all 0.3s;
-        }
-
-        .bomb.little-boy {
-            background: linear-gradient(145deg, #8B7355 0%, #A0826D 100%);
-        }
-
-        .bomb.fat-man {
-            background: linear-gradient(145deg, #2F4F4F 0%, #556B2F 100%);
-            border-radius: 60% 60% 45% 45%;
-        }
-
-        .bomb.tsar-bomba {
-            background: linear-gradient(145deg, #C0C0C0 0%, #E8E8E8 100%);
-            width: 300px;
-            height: 400px;
-        }
-
-        .bomb.castle-bravo {
-            background: linear-gradient(145deg, #FFD700 0%, #FFA500 100%);
-        }
-
-        .bomb.trinity {
-            background: linear-gradient(145deg, #8B4513 0%, #A0522D 100%);
-        }
-
-        .bomb.ivy-mike {
-            background: linear-gradient(145deg, #708090 0%, #778899 100%);
-        }
-
-        .bomb.rds1 {
-            background: linear-gradient(145deg, #4682B4 0%, #5F9EA0 100%);
-        }
-
-        .bomb.b83 {
-            background: linear-gradient(145deg, #2F4F4F 0%, #000000 100%);
-        }
-
-        .bomb.mk17 {
-            background: linear-gradient(145deg, #696969 0%, #808080 100%);
-        }
-
-        .bomb.w88 {
-            background: linear-gradient(145deg, #1C1C1C 0%, #3C3C3C 100%);
-            border-radius: 45% 45% 40% 40%;
-        }
-
-        .bomb::before {
-            content: '☢️';
-            font-size: 100px;
-            filter: drop-shadow(0 0 20px rgba(255,215,0,0.8));
-        }
-
-        .bomb-fins {
-            position: absolute;
-            bottom: -30px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 20px;
-        }
-
-        .fin {
-            width: 40px;
-            height: 60px;
-            background: #1a252f;
-            clip-path: polygon(50% 100%, 0 0, 100% 0);
-        }
-
-        .human {
-            position: fixed;
-            font-size: 30px;
-            pointer-events: none;
-            animation: humanFall 2s ease-out forwards;
-            z-index: 1000;
-        }
-
-        .ketchup-splash {
-            position: absolute;
-            width: 100px;
-            height: 100px;
-            background: radial-gradient(circle, #dc143c 0%, #8b0000 70%, transparent 100%);
-            border-radius: 50%;
-            opacity: 0;
-            animation: ketchupAppear 0.5s ease-out forwards;
-            pointer-events: none;
-        }
-
-        @keyframes ketchupAppear {
-            0% {
-                transform: scale(0) rotate(0deg);
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.8;
-            }
-            100% {
-                transform: scale(2) rotate(180deg);
-                opacity: 0;
-            }
-        }
-
-        @keyframes humanFall {
-            0% {
-                transform: translateY(0) rotate(0deg) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(300px) rotate(360deg) scale(0);
-                opacity: 0;
-            }
-        }
-
-        .upgrades {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            width: 100%;
-            max-width: 1200px;
-        }
-
-        .upgrade {
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
-            border: 2px solid transparent;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .upgrade:hover:not(.maxed):not(.disabled) {
-            border-color: #ffd700;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .upgrade.maxed {
-            border-color: #00ff00;
-            opacity: 0.7;
-        }
-
-        .upgrade.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .upgrade h3 {
-            color: #ffd700;
-            margin-bottom: 10px;
-            font-size: 1.3em;
-        }
-
-        .upgrade p {
-            margin: 5px 0;
-            font-size: 0.9em;
-        }
-
-        .upgrade .price {
-            color: #ff6b6b;
-            font-weight: bold;
-            font-size: 1.2em;
-        }
-
-        .upgrade .level {
-            color: #00ff00;
-            font-weight: bold;
-        }
-
-        .win-screen {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #1e3c72 0%, #b22222 50%, #1e3c72 100%);
-            z-index: 10000;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            animation: winPulse 1s infinite;
-        }
-
-        @keyframes winPulse {
-            0%, 100% { background: linear-gradient(135deg, #1e3c72 0%, #b22222 50%, #1e3c72 100%); }
-            50% { background: linear-gradient(135deg, #b22222 0%, #1e3c72 50%, #b22222 100%); }
-        }
-
-        .win-screen img {
-            width: 400px;
-            height: 400px;
-            object-fit: cover;
-            border-radius: 20px;
-            box-shadow: 0 0 50px rgba(255,255,255,0.5);
-            border: 10px solid #ffd700;
-        }
-
-        .win-screen h1 {
-            font-size: 5em;
-            margin-top: 30px;
-            color: #ffd700;
-            text-shadow: 5px 5px 10px rgba(0,0,0,0.8);
-            animation: usaGlow 0.5s infinite alternate;
-        }
-
-        @keyframes usaGlow {
-            from { transform: scale(1); }
-            to { transform: scale(1.1); }
-        }
-
-        .click-effect {
-            position: absolute;
-            color: #ffd700;
-            font-size: 24px;
-            font-weight: bold;
-            pointer-events: none;
-            animation: floatUp 1s ease-out forwards;
-        }
-
-        @keyframes floatUp {
-            0% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-100px);
-                opacity: 0;
-            }
-        }
+        .iq-bar span { font-weight: 800; color: #22d3ee; }
 
         .stats {
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            text-align: center;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 10px; background: rgba(0,0,0,0.35); padding: 12px; border-radius: 12px;
+            margin-bottom: 20px; font-size: 0.9em; text-align: center;
         }
+        .stat-box { padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+        .stat-label { color: #94a3b8; font-size: 0.8em; margin-bottom: 3px; }
+        .stat-val { font-weight: 700; color: #f8fafc; }
 
-        .stats div {
-            margin: 5px 0;
+        .game-area { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .bomb-wrapper { position: relative; cursor: pointer; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; }
+        .bomb-wrapper:active { transform: scale(0.96); }
+        
+        .bomb {
+            width: 200px; height: 280px;
+            background: linear-gradient(160deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 45% 45% 35% 35%; position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7), inset 0 -10px 25px rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            animation: pulse 2.2s infinite ease-in-out; transition: all 0.3s;
         }
+        .bomb::before { content: '☢️'; font-size: 80px; filter: drop-shadow(0 0 12px rgba(255,215,0,0.8)); }
+        .bomb.little-boy { background: linear-gradient(160deg, #8B7355, #A0826D); border-radius: 40% 40% 30% 30%; height: 300px; }
+        .bomb.fat-man { background: linear-gradient(160deg, #2F4F4F, #556B2F); border-radius: 50%; width: 260px; height: 240px; }
+        .bomb.tsar-bomba { background: linear-gradient(160deg, #C0C0C0, #E8E8E8); width: 260px; height: 340px; border-radius: 48% 48% 40% 40%; }
+        .bomb.castle-bravo { background: linear-gradient(160deg, #FFD700, #FFA500); }
+        .bomb.trinity { background: linear-gradient(160deg, #8B4513, #A0522D); }
+        .bomb.ivy-mike { background: linear-gradient(160deg, #708090, #778899); }
+        .bomb.rds1 { background: linear-gradient(160deg, #4682B4, #5F9EA0); }
+        .bomb.b83 { background: linear-gradient(160deg, #2F4F4F, #000); }
+        .bomb.mk17 { background: linear-gradient(160deg, #696969, #808080); }
+        .bomb.w88 { background: linear-gradient(160deg, #1C1C1C, #3C3C3C); border-radius: 40% 40% 35% 35%; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+        .human { position: fixed; font-size: 28px; pointer-events: none; animation: humanFall 1.8s ease-out forwards; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .ketchup { position: absolute; width: 90px; height: 90px; background: radial-gradient(circle, #dc143c 0%, #8b0000 70%, transparent 100%); border-radius: 50%; opacity: 0; animation: ketchupBurst 0.6s ease-out forwards; pointer-events: none; top: 25px; left: 25px; }
+        @keyframes ketchupBurst { 0% { transform: scale(0); opacity: 1; } 50% { opacity: 0.9; } 100% { transform: scale(2.5) rotate(180deg); opacity: 0; } }
+        @keyframes humanFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(350px) rotate(400deg); opacity: 0; } }
+
+        .float-text { position: absolute; font-weight: 800; font-size: 1.2em; pointer-events: none; animation: floatUp 1s ease-out forwards; text-shadow: 0 2px 5px rgba(0,0,0,0.6); }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-85px) scale(1.1); opacity: 0; } }
+
+        .top-btns { position: fixed; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 900; animation: dropIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes dropIn { 0% { transform: translateY(-100vh) rotate(45deg); opacity: 0; } 100% { transform: translateY(0) rotate(0); opacity: 1; } }
+        
+        .top-btn {
+            padding: 14px 22px; font-size: 1.1em; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 8px;
+        }
+        .top-btn:hover { transform: scale(1.06) translateY(-2px); }
+        .shop-btn { background: linear-gradient(145deg, var(--gold), #FF8C00); color: #0f172a; }
+        .evo-btn { background: linear-gradient(145deg, var(--purple), var(--cyan)); color: #fff; }
+        .quest-btn { background: linear-gradient(145deg, #22c55e, #16a34a); color: #fff; }
+        .destroy-btn {
+            background: linear-gradient(145deg, #dc2626, #000); color: #fff; font-size: 1.2em;
+            padding: 18px 30px; border: 2px solid #ff4444; animation: destroyGlow 1s infinite alternate;
+            display: none;
+        }
+        @keyframes destroyGlow { from { box-shadow: 0 0 10px #ff0000; } to { box-shadow: 0 0 30px #ff4444, 0 0 50px #ff8800; } }
+
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5,10,20,0.95); z-index: 2000;
+            justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s;
+        }
+        .overlay.active { display: flex; opacity: 1; }
+        .overlay-panel {
+            background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+            width: 94%; max-width: 1400px; height: 92vh;
+            border-radius: 24px; display: flex; flex-direction: column;
+            border: 2px solid var(--border); box-shadow: 0 0 80px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+        .overlay-header {
+            padding: 15px 20px; background: rgba(0,0,0,0.4);
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .overlay-title { font-size: 1.5em; font-weight: 700; color: var(--gold); }
+        .close-btn { background: var(--red); color: white; border: none; padding: 8px 18px; font-size: 1em; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 600; }
+        .close-btn:hover { background: #dc2626; transform: scale(1.05); }
 
         /* SHOP STYLES */
-        .shop-button {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(145deg, #FFD700, #FFA500);
-            color: #000;
-            border: none;
-            padding: 20px 30px;
-            font-size: 1.5em;
-            font-weight: bold;
-            border-radius: 15px;
-            cursor: pointer;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            transition: all 0.3s;
-            z-index: 1000;
-            animation: shopFlyIn 1s ease-out;
-        }
+        .shop-body { display: flex; flex: 1; overflow: hidden; }
+        .shop-nav { width: 210px; background: rgba(0,0,0,0.2); padding: 15px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid var(--border); }
+        .nav-btn { background: rgba(255,255,255,0.05); border: 2px solid transparent; color: #cbd5e1; padding: 12px; border-radius: 8px; cursor: pointer; text-align: left; transition: 0.2s; font-size: 0.95em; }
+        .nav-btn:hover { background: rgba(255,215,0,0.1); border-color: var(--gold); }
+        .nav-btn.active { background: rgba(255,215,0,0.15); border-color: var(--gold); color: var(--gold); font-weight: 600; }
+        .shop-content { flex: 1; padding: 15px; overflow-y: auto; }
+        .catalog { display: none; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+        .catalog.active { display: grid; }
+        .item-card { background: rgba(255,255,255,0.06); padding: 14px; border-radius: 12px; border: 2px solid transparent; transition: 0.2s; cursor: pointer; position: relative; display: flex; flex-direction: column; }
+        .item-card:hover:not(.locked) { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+        .item-card.locked { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.3); }
+        .item-card.maxed { border-color: var(--green); background: rgba(16,185,129,0.12); }
+        .item-card.owned { border-color: var(--cyan); background: rgba(6,182,212,0.08); }
+        .item-icon { font-size: 34px; margin-bottom: 6px; }
+        .item-name { font-size: 1.05em; font-weight: 700; color: #f8fafc; margin-bottom: 3px; }
+        .item-desc { font-size: 0.8em; color: #94a3b8; margin-bottom: 8px; line-height: 1.2; flex: 1; }
+        .item-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85em; }
+        .item-badge { position: absolute; top: 8px; right: 8px; background: var(--gold); color: #0f172a; padding: 2px 6px; border-radius: 16px; font-size: 0.7em; font-weight: 700; }
+        .discount { position: absolute; top: -6px; right: -6px; background: var(--red); color: #fff; padding: 3px 7px; border-radius: 16px; font-weight: 800; font-size: 0.75em; }
 
-        @keyframes shopFlyIn {
-            0% {
-                transform: translateY(-1000px) rotate(720deg);
-                opacity: 0;
-            }
-            60% {
-                transform: translateY(20px) rotate(-10deg);
-            }
-            100% {
-                transform: translateY(0) rotate(0deg);
-                opacity: 1;
-            }
+        /* QUEST STYLES */
+        .quest-container { flex: 1; padding: 20px; overflow-y: auto; }
+        .quest-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .quest-tab {
+            padding: 12px 20px; background: rgba(255,255,255,0.08); border: 2px solid var(--border);
+            border-radius: 10px; cursor: pointer; transition: 0.2s; font-weight: 600;
         }
+        .quest-tab:hover { border-color: var(--cyan); }
+        .quest-tab.active { background: rgba(6,182,212,0.2); border-color: var(--cyan); color: var(--cyan); }
+        .quest-tab.easy { border-color: #22c55e; }
+        .quest-tab.easy.active { background: rgba(34,197,94,0.2); color: #22c55e; }
+        .quest-tab.medium { border-color: #f59e0b; }
+        .quest-tab.medium.active { background: rgba(245,158,11,0.2); color: #f59e0b; }
+        .quest-tab.hard { border-color: #ef4444; }
+        .quest-tab.hard.active { background: rgba(239,68,68,0.2); color: #ef4444; }
 
-        .shop-button:hover {
-            transform: scale(1.1);
-            box-shadow: 0 15px 40px rgba(255,215,0,0.5);
+        .quest-list { display: flex; flex-direction: column; gap: 15px; }
+        .quest-item {
+            background: rgba(255,255,255,0.06); padding: 20px; border-radius: 14px;
+            border: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center;
         }
+        .quest-item.completed { border-color: var(--green); opacity: 0.7; }
+        .quest-info h4 { font-size: 1.1em; margin-bottom: 5px; }
+        .quest-info p { color: #94a3b8; font-size: 0.9em; }
+        .quest-reward { text-align: right; }
+        .quest-reward span { display: block; font-weight: 700; color: var(--cyan); }
+        .quest-btn-start {
+            background: var(--cyan); color: #0f172a; border: none; padding: 10px 20px;
+            border-radius: 8px; cursor: pointer; font-weight: 700; margin-top: 8px;
+        }
+        .quest-btn-start:hover { background: #22d3ee; }
+        .quest-btn-start:disabled { background: #64748b; cursor: not-allowed; }
 
-        .shop-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
+        /* QUIZ MODAL */
+        .quiz-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center;
         }
+        .quiz-modal.active { display: flex; }
+        .quiz-card {
+            background: linear-gradient(160deg, #1e293b, #0f172a); width: 90%; max-width: 600px;
+            padding: 30px; border-radius: 20px; border: 2px solid var(--cyan);
+            box-shadow: 0 0 40px rgba(6,182,212,0.3);
+        }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .quiz-title { font-size: 1.3em; font-weight: 800; color: #67e8f9; }
+        .quiz-progress { color: #94a3b8; font-size: 0.9em; }
+        .quiz-q { font-size: 1.25em; margin-bottom: 25px; line-height: 1.4; min-height: 60px; }
+        .quiz-opts { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        .quiz-opt {
+            background: rgba(255,255,255,0.08); border: 2px solid var(--border); padding: 16px;
+            border-radius: 12px; cursor: pointer; transition: 0.2s; font-size: 1em; text-align: left;
+        }
+        .quiz-opt:hover { border-color: var(--cyan); background: rgba(6,182,212,0.15); }
+        .quiz-opt.correct { border-color: #10b981; background: rgba(16,185,129,0.25); }
+        .quiz-opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.25); }
+        .quiz-opt.disabled { pointer-events: none; opacity: 0.7; }
+        .quiz-feedback { min-height: 30px; margin-bottom: 15px; font-weight: 700; }
+        .quiz-feedback.correct { color: #10b981; }
+        .quiz-feedback.wrong { color: #ef4444; }
+        .quiz-next { background: var(--cyan); color: #0f172a; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 1.1em; display: none; }
+        .quiz-next:hover { background: #22d3ee; }
+        .quiz-result { text-align: center; display: none; }
+        .quiz-result.show { display: block; }
+        .quiz-result h3 { font-size: 1.8em; margin-bottom: 15px; color: var(--gold); }
+        .quiz-result p { font-size: 1.2em; margin-bottom: 20px; }
+        .quiz-close { background: var(--green); color: #fff; border: none; padding: 12px 30px; border-radius: 10px; cursor: pointer; font-weight: 700; }
 
-        .shop-container {
-            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
-            width: 90%;
-            max-width: 1200px;
-            max-height: 90vh;
-            border-radius: 20px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            border: 3px solid #FFD700;
-            box-shadow: 0 0 50px rgba(255,215,0,0.3);
-        }
+        /* EVOLUTION STYLES */
+        .evo-container { flex: 1; overflow: auto; padding: 20px; background: radial-gradient(ellipse at center, #1e1b4b 0%, #020617 100%); position: relative; }
+        .evo-branches { display: flex; gap: 30px; justify-content: center; padding-bottom: 40px; }
+        .evo-branch { display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; }
+        .evo-branch-title { font-size: 1em; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .branch-uran { color: #fbbf24; } .branch-plut { color: #34d399; }
+        .branch-thermo { color: #f87171; } .branch-synth { color: #60a5fa; }
+        .branch-entrop { color: #c084fc; }
 
-        .shop-header {
-            background: linear-gradient(145deg, #2d2d44, #1a1a2e);
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #FFD700;
+        .hex {
+            width: 55px; height: 64px; position: relative; cursor: pointer;
+            transition: all 0.2s; display: grid; place-items: center;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
         }
+        .hex-inner {
+            width: 100%; height: 100%; display: grid; place-items: center;
+            font-size: 0.7em; font-weight: 700; color: #0f172a;
+            background: #475569; transition: background 0.2s;
+        }
+        .hex.locked .hex-inner { background: #1e293b; color: #64748b; cursor: not-allowed; }
+        .hex.available .hex-inner { background: #fbbf24; animation: hexPulse 2s infinite; }
+        .hex.purchased .hex-inner { background: #10b981; color: #fff; }
+        .hex.purchased::after { content: '✓'; position: absolute; font-size: 1.5em; color: #fff; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+        @keyframes hexPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.2); } }
+        .hex:hover:not(.locked) { transform: scale(1.2); z-index: 10; }
 
-        .shop-title {
-            font-size: 2em;
-            color: #FFD700;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
+        .evo-connector { width: 2px; height: 15px; background: #475569; margin: -3px 0; }
+        .evo-connector.active { background: #10b981; }
+        .evo-connector.locked { background: #1e293b; }
 
-        .close-shop {
-            background: #ff4444;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            font-size: 1.2em;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
+        /* UNIVERSE DESTRUCTION */
+        .universe-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10000; background: #000; justify-content: center; align-items: center;
         }
+        .universe-screen.active { display: flex; }
+        .star { position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; }
+        @keyframes twinkle { 0%,100% { opacity: 0.2; } 50% { opacity: 1; } }
+        @keyframes explosion { 0% { transform: scale(0); opacity: 1; } 50% { opacity: 1; filter: brightness(3); } 100% { transform: scale(15); opacity: 0; } }
+        @keyframes shockwave { 0% { transform: scale(0); opacity: 1; border-width: 10px; } 100% { transform: scale(80); opacity: 0; border-width: 0; } }
+        .destroy-text { position: relative; z-index: 10; font-size: 4em; font-weight: 900; color: #fff; text-shadow: 0 0 30px #ff4444, 0 0 60px #ff8800; opacity: 0; transition: opacity 1s; }
+        .destroy-text.show { opacity: 1; }
 
-        .close-shop:hover {
-            background: #ff0000;
-            transform: scale(1.1);
-        }
-
-        .merchant-area {
-            background: linear-gradient(145deg, #0f0f1e, #1a1a2e);
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            border-bottom: 2px solid #444;
-        }
-
-        .merchant-avatar {
-            width: 120px;
-            height: 120px;
-            background: linear-gradient(145deg, #4a4a6a, #2a2a4a);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 80px;
-            border: 3px solid #FFD700;
-            box-shadow: 0 0 20px rgba(255,215,0,0.3);
-        }
-
-        .merchant-dialogue {
-            flex: 1;
-            background: rgba(0,0,0,0.5);
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 1.2em;
-            color: #FFD700;
-            min-height: 80px;
-            display: flex;
-            align-items: center;
-            font-style: italic;
-            border-left: 4px solid #FFD700;
-        }
-
-        .shop-content {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .shop-tabs {
-            width: 200px;
-            background: rgba(0,0,0,0.3);
-            padding: 10px;
-            overflow-y: auto;
-        }
-
-        .shop-tab {
-            background: rgba(255,255,255,0.1);
-            border: 2px solid transparent;
-            color: white;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 1em;
-            width: 100%;
-            text-align: left;
-        }
-
-        .shop-tab:hover {
-            background: rgba(255,215,0,0.2);
-            border-color: #FFD700;
-        }
-
-        .shop-tab.active {
-            background: rgba(255,215,0,0.3);
-            border-color: #FFD700;
-        }
-
-        .shop-catalog {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-        }
-
-        .catalog-section {
-            display: none;
-        }
-
-        .catalog-section.active {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 20px;
-        }
-
-        .skin-item {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 15px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-            cursor: pointer;
-            position: relative;
-        }
-
-        .skin-item:hover {
-            border-color: #FFD700;
-            transform: translateY(-5px);
-        }
-
-        .skin-item.owned {
-            border-color: #00ff00;
-            opacity: 0.8;
-        }
-
-        .skin-item.equipped {
-            border-color: #00ffff;
-            box-shadow: 0 0 20px rgba(0,255,255,0.3);
-        }
-
-        .skin-preview {
-            width: 100px;
-            height: 140px;
-            margin: 0 auto 10px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 60px;
-            background: rgba(0,0,0,0.3);
-        }
-
-        .skin-name {
-            font-size: 1.2em;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .skin-price {
-            color: #FFD700;
-            font-size: 1.1em;
-        }
-
-        .skin-price.discount {
-            color: #00ff00;
-            text-decoration: line-through;
-        }
-
-        .discount-badge {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            background: #ff4444;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 0.9em;
-        }
-
-        .upgrade-item {
-            background: rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 15px;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .upgrade-item:hover:not(.owned):not(.disabled) {
-            border-color: #FFD700;
-            transform: scale(1.02);
-        }
-
-        .upgrade-item.owned {
-            border-color: #00ff00;
-            opacity: 0.7;
-        }
-
-        .upgrade-item.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .upgrade-name {
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #FFD700;
-            margin-bottom: 5px;
-        }
-
-        .upgrade-desc {
-            font-size: 0.9em;
-            margin-bottom: 10px;
-        }
-
-        .upgrade-cost {
-            color: #ff6b6b;
-            font-weight: bold;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-
-        .skin-selector {
-            margin-top: 10px;
-            padding: 10px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-        }
-
-        .skin-selector label {
-            display: block;
-            margin-bottom: 5px;
-            color: #FFD700;
-        }
-
-        .skin-selector select {
-            width: 100%;
-            padding: 8px;
-            border-radius: 5px;
-            border: none;
-            background: rgba(255,255,255,0.9);
-            color: #000;
-            font-size: 1em;
-            cursor: pointer;
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
     </style>
 </head>
 <body>
-    <button class="shop-button" onclick="openShop()">🛒 МАГАЗИН</button>
+    <div class="top-btns">
+        <button class="top-btn shop-btn" onclick="openShop()">🛒 МАГАЗИН</button>
+        <button class="top-btn quest-btn" onclick="openQuests()">📋 ЗАДАНИЯ</button>
+        <button class="top-btn evo-btn" onclick="openEvo()">🧬 ЭВОЛЮЦИЯ</button>
+        <button class="top-btn destroy-btn" id="destroyBtn" onclick="startDestruction()">💥 УНИЧТОЖИТЬ ВСЕЛЕННУЮ</button>
+    </div>
 
     <div class="container">
         <h1>☢️ NUCLEAR CLICKER ☢️</h1>
-        
-        <div class="counter">
-            💀 Людей: <span id="humans">0</span>
-        </div>
-
+        <div class="counter">💀 Людей: <span id="humans">0</span></div>
+        <div class="iq-bar">🧠 Очки эволюции: <span id="iq">0</span></div>
         <div class="stats">
-            <div>💪 Сила клика: <span id="clickPower">1</span></div>
-            <div>⚡ Авто-клик: <span id="autoClick">0</span>/сек</div>
-            <div>🔥 Множитель: x<span id="multiplier">1</span></div>
+            <div class="stat-box"><div class="stat-label">💪 Сила клика</div><div class="stat-val" id="statClick">1.0</div></div>
+            <div class="stat-box"><div class="stat-label">⚡ Авто-доход</div><div class="stat-val" id="statAuto">0/сек</div></div>
+            <div class="stat-box"><div class="stat-label">🔥 Множитель</div><div class="stat-val" id="statMult">x1.00</div></div>
+            <div class="stat-box"><div class="stat-label">🛒 Прогресс</div><div class="stat-val" id="statProg">0/500</div></div>
         </div>
 
         <div class="game-area">
-            <div class="bomb-container" id="bomb">
-                <div class="bomb" id="bombSkin"></div>
-                <div class="bomb-fins">
-                    <div class="fin"></div>
-                    <div class="fin"></div>
-                    <div class="fin"></div>
-                </div>
+            <div class="bomb-wrapper" id="bombWrap">
+                <div class="bomb" id="bomb"></div>
             </div>
-
-            <div class="skin-selector">
-                <label>🎨 Выбрать скин:</label>
-                <select id="skinSelect" onchange="changeSkin(this.value)">
-                    <option value="default">Стандартная бомба</option>
-                    <option value="little-boy">Little Boy (Хиросима)</option>
-                    <option value="fat-man">Fat Man (Нагасаки)</option>
-                    <option value="tsar-bomba">Царь-бомба</option>
-                    <option value="castle-bravo">Castle Bravo</option>
-                    <option value="trinity">Trinity Gadget</option>
-                    <option value="ivy-mike">Ivy Mike</option>
-                    <option value="rds1">РДС-1</option>
-                    <option value="b83">B83</option>
-                    <option value="mk17">Mk-17</option>
-                    <option value="w88">W88</option>
-                </select>
-            </div>
-
-            <h2 style="margin-top: 20px;">📈 УЛУЧШЕНИЯ</h2>
-            <div class="upgrades" id="upgradesList">
-                <!-- Upgrades will be generated by JS -->
-            </div>
+            <p style="color:#94a3b8; font-size: 0.85em; text-align: center; max-width: 500px;">Кликай на бомбу. Проходи задания. Эволюционируй. Уничтожь всё.</p>
         </div>
     </div>
 
-    <!-- SHOP MODAL -->
-    <div class="shop-overlay" id="shopOverlay" onclick="closeShopOnOverlay(event)">
-        <div class="shop-container" onclick="event.stopPropagation()">
-            <div class="shop-header">
-                <div class="shop-title">🛒 МАГАЗИН ТОРГОВЦА</div>
-                <button class="close-shop" onclick="closeShop()">✕ Закрыть</button>
+    <!-- SHOP -->
+    <div class="overlay" id="shopOverlay">
+        <div class="overlay-panel">
+            <div class="overlay-header">
+                <div class="overlay-title">🏺 ЛАВКА ТОРГОВЦА</div>
+                <button class="close-btn" onclick="closeShop()">✕ Закрыть</button>
             </div>
-            
-            <div class="merchant-area">
-                <div class="merchant-avatar">🧔</div>
-                <div class="merchant-dialogue" id="merchantText">
-                    Добро пожаловать! Что покупаешь?
+            <div class="shop-body">
+                <div class="shop-nav">
+                    <button class="nav-btn active" onclick="switchShopTab('upgrades')">⚡ Улучшения</button>
+                    <button class="nav-btn" onclick="switchShopTab('skins')">🎨 Скины</button>
+                    <button class="nav-btn" onclick="switchShopTab('special')">⭐ Особое</button>
                 </div>
-            </div>
-
-            <div class="shop-content">
-                <div class="shop-tabs">
-                    <button class="shop-tab active" onclick="showTab('skins')">🎨 Скины бомб</button>
-                    <button class="shop-tab" onclick="showTab('powerups')">⚡ Усиления</button>
-                    <button class="shop-tab" onclick="showTab('special')">⭐ Особое</button>
-                </div>
-
-                <div class="shop-catalog">
-                    <!-- SKINS CATALOG -->
-                    <div class="catalog-section active" id="skins">
-                        <!-- Generated by JS -->
-                    </div>
-
-                    <!-- POWERUPS CATALOG -->
-                    <div class="catalog-section" id="powerups">
-                        <!-- Generated by JS -->
-                    </div>
-
-                    <!-- SPECIAL CATALOG -->
-                    <div class="catalog-section" id="special">
-                        <!-- Generated by JS -->
-                    </div>
+                <div class="shop-content">
+                    <div id="upgrades" class="catalog active"></div>
+                    <div id="skins" class="catalog"></div>
+                    <div id="special" class="catalog"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="win-screen" id="winScreen">
-        <img src="https://i.kym-cdn.com/entries/icons/original/000/041/356/cover4.jpg" alt="Trump USA">
-        <h1>🇺 USA! 🇺🇸</h1>
-        <h2 style="margin-top: 20px; font-size: 2em;">YOU WIN!</h2>
+    <!-- QUESTS -->
+    <div class="overlay" id="questOverlay">
+        <div class="overlay-panel">
+            <div class="overlay-header">
+                <div class="overlay-title">📋 ЗАДАНИЯ</div>
+                <button class="close-btn" onclick="closeQuests()">✕ Закрыть</button>
+            </div>
+            <div class="quest-container">
+                <div class="quest-tabs">
+                    <div class="quest-tab easy active" onclick="switchQuestTab('easy', this)">🟢 Лёгкие (3 вопроса)</div>
+                    <div class="quest-tab medium" onclick="switchQuestTab('medium', this)">🟡 Средние (5 вопросов)</div>
+                    <div class="quest-tab hard" onclick="switchQuestTab('hard', this)">🔴 Сложные (7 вопросов)</div>
+                </div>
+                <div class="quest-list" id="questList"></div>
+            </div>
+        </div>
     </div>
+
+    <!-- QUIZ MODAL -->
+    <div class="quiz-modal" id="quizModal">
+        <div class="quiz-card">
+            <div class="quiz-header">
+                <div class="quiz-title">🎯 ВИКТОРИНА</div>
+                <div class="quiz-progress" id="quizProgress">Вопрос 1/3</div>
+            </div>
+            <div id="quizContent">
+                <div class="quiz-q" id="quizQ"></div>
+                <div class="quiz-opts" id="quizOpts"></div>
+                <div class="quiz-feedback" id="quizFeedback"></div>
+                <button class="quiz-next" id="quizNext" onclick="nextQuestion()">Далее →</button>
+            </div>
+            <div class="quiz-result" id="quizResult">
+                <h3>🎉 Результат!</h3>
+                <p id="quizScore"></p>
+                <p id="quizReward"></p>
+                <button class="quiz-close" onclick="closeQuiz()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EVOLUTION -->
+    <div class="overlay" id="evoOverlay">
+        <div class="overlay-panel">
+            <div class="overlay-header">
+                <div class="overlay-title">🧬 ДРЕВО ЭВОЛЮЦИИ</div>
+                <button class="close-btn" onclick="closeEvo()">✕ Закрыть</button>
+            </div>
+            <div class="evo-container">
+                <div style="text-align:center; margin-bottom:15px; color:#67e8f9;">Прогресс: <b id="evoProg">0/100</b> | Следующий: <b id="evoCost">10</b> 🧠</div>
+                <div class="evo-branches" id="evoBranches"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIVERSE -->
+    <div class="universe-screen" id="universeScreen"></div>
 
     <script>
-        // Game state
-        let humans = 0;
-        let clickPower = 1;
-        let autoClick = 0;
-        let multiplier = 1;
-        let currentSkin = 'default';
-        let ownedSkins = ['default'];
-        let equippedSkin = 'default';
+        // === STATE ===
+        let humans = 0, clickPower = 1, autoIncome = 0, multiplier = 1, critChance = 0, critMult = 2, comboTrigger = 5, comboMult = 1, luckyChance = 0, tempBoost = 1, upgradesBought = 0, ownedSkins = [], equippedSkin = null, clickCount = 0, iqPoints = 0, evolutionUnlocked = 0, currentEvoHex = null, activeShopTab = 'upgrades', activeQuestTab = 'easy';
 
-        // Merchant phrases (RE4 style in Russian)
-        const merchantPhrases = [
-            "Добро пожаловать! Что покупаешь?",
-            "Ха-ха-ха-ха! Отличный выбор!",
-            "Специальная цена только для тебя!",
-            "Подходи, не стесняйся!",
-            "У меня есть то, что тебе нужно!",
-            "Это всё, незнакомец?",
-            "Недостаточно денег, друг мой!",
-            "Спасибо за покупку!",
-            "Приходи ещё, буду ждать!",
-            "Ха-ха! Ты знаешь, что делаешь!",
-            "Отличный товар, отличная цена!",
-            "Не упусти этот шанс!",
-            "Это редкий экземпляр!",
-            "Только сегодня - скидка!",
-            "Покупай, пока не поздно!",
-            "У меня лучшие цены в городе!",
-            "Что-то ещё интересует?",
-            "Ты делаешь правильный выбор!",
-            "Ха-ха-ха! Бизнес есть бизнес!",
-            "Не пожалеешь, гарантирую!",
-            "Этот товар очень популярен!",
-            "Последний шанс купить!",
-            "Смотри, какая красота!",
-            "Для особых клиентов - особые цены!",
-            "Покупай два - получишь скидку!",
-            "Это лучшее, что у меня есть!",
-            "Не стесняйся, торгуйся!",
-            "Ха! Ты мой лучший клиент!",
-            "Возвращайся, всегда рад!",
-            "Это изменит твою игру!"
-        ];
+        const phrases = ["Добро пожаловать!","Ха-ха-ха! Отличный вкус!","Специальная цена для тебя.","Подходи, не стесняйся.","У меня есть то, что нужно.","Недостаточно людей, друг мой.","Спасибо за сделку!","Возвращайся!","Ты знаешь толк в ядерном бизнесе.","Товар высшей пробы.","Не упускай момент!","Редкий экземпляр.","Только сегодня скидки!","Покупай, пока не передумал.","Лучшие цены в секторе.","Ещё что-нибудь?","Мудрое решение.","Ха-ха-ха! Бизнес есть бизнес.","Не пожалеешь, ручаюсь.","Хит продаж!","Последний шанс!","Глянь, какая красотища!","Для своих - особые условия.","Возьми два - скидка на третий!","Лучшее на складе.","Торгуйся смело!","Ты мой лучший покупатель.","Заходи ещё!","Это изменит стратегию.","Знания - сила, друг мой."];
 
-        // Bomb skins data
         const bombSkins = [
-            { id: 'little-boy', name: 'Little Boy', desc: 'Урановая бомба, сброшенная на Хиросиму', price: 1000, icon: '💣' },
-            { id: 'fat-man', name: 'Fat Man', desc: 'Плутониевая бомба, Нагасаки', price: 1500, icon: '' },
-            { id: 'tsar-bomba', name: 'Царь-бомба', desc: 'Самая мощная бомба в истории (50 Мт)', price: 5000, icon: '👑' },
-            { id: 'castle-bravo', name: 'Castle Bravo', desc: 'Первая водородная бомба США', price: 2500, icon: '🏰' },
-            { id: 'trinity', name: 'Trinity Gadget', desc: 'Первое ядерное испытание', price: 3000, icon: '⚛️' },
-            { id: 'ivy-mike', name: 'Ivy Mike', desc: 'Первая водородная бомба', price: 2000, icon: '🍦' },
-            { id: 'rds1', name: 'РДС-1', desc: 'Первая советская атомная бомба', price: 2500, icon: '☭' },
-            { id: 'b83', name: 'B83', desc: 'Современная термоядерная бомба', price: 3500, icon: '🎯' },
-            { id: 'mk17', name: 'Mk-17', desc: 'Первая серийная водородная бомба', price: 2800, icon: '1️⃣7️⃣' },
-            { id: 'w88', name: 'W88', desc: 'Боеголовка Trident', price: 4000, icon: '🚀' }
+            { id: 'little-boy', name: 'Little Boy', desc: 'Уран. Хиросима, 1945', price: 7000, icon: '💣' },
+            { id: 'fat-man', name: 'Fat Man', desc: 'Плутоний. Нагасаки, 1945', price: 10500, icon: '🍄' },
+            { id: 'tsar-bomba', name: 'Царь-бомба', desc: 'АН602. 50 Мт. 1961', price: 35000, icon: '👑' },
+            { id: 'castle-bravo', name: 'Castle Bravo', desc: 'Первая сухая термоядерная', price: 17500, icon: '🏰' },
+            { id: 'trinity', name: 'Trinity', desc: 'Первое испытание в истории', price: 21000, icon: '⚛️' },
+            { id: 'ivy-mike', name: 'Ivy Mike', desc: 'Первая водородная бомба', price: 14000, icon: '🍦' },
+            { id: 'rds1', name: 'РДС-1', desc: 'Первая советская бомба', price: 17500, icon: '☭' },
+            { id: 'b83', name: 'B83', desc: 'Современная термоядерная', price: 24500, icon: '🎯' },
+            { id: 'mk17', name: 'Mk-17', desc: 'Первая серийная водородная', price: 19600, icon: '1️⃣7️⃣' },
+            { id: 'w88', name: 'W88', desc: 'Боеголовка Trident', price: 28000, icon: '🚀' }
         ];
 
-        // Shop upgrades
-        const shopUpgrades = [
-            { id: 'click1', name: 'Двойной клик', desc: 'x2 к силе клика', price: 500, type: 'click', value: 2 },
-            { id: 'click2', name: 'Тройной клик', desc: 'x3 к силе клика', price: 1500, type: 'click', value: 3 },
-            { id: 'auto1', name: 'Авто-бомбардировка', desc: '+5 человек/сек', price: 800, type: 'auto', value: 5 },
-            { id: 'auto2', name: 'Ядерный завод', desc: '+10 человек/сек', price: 2000, type: 'auto', value: 10 },
-            { id: 'mult1', name: 'Радиация++', desc: 'x2 ко всем бонусам', price: 1200, type: 'mult', value: 2 },
-            { id: 'crit1', name: 'Критический удар', desc: 'Шанс 10% на x5 урон', price: 1800, type: 'crit', value: 10 },
-            { id: 'combo1', name: 'Комбо-удар', desc: 'Каждый 10-й клик x3', price: 2200, type: 'combo', value: 10 },
-            { id: 'lucky1', name: 'Удача', desc: '+50% к получаемым людям', price: 3000, type: 'lucky', value: 1.5 },
-            { id: 'time1', name: 'Временной буст', desc: 'x2 на 30 секунд', price: 1000, type: 'temp', value: 30 },
-            { id: 'mega1', name: 'МЕГА КЛИК', desc: 'Один клик = 100 человек', price: 5000, type: 'mega', value: 100 }
-        ];
-
-        let ownedUpgrades = [];
-        let clickCount = 0;
-        let tempMultiplier = 1;
-
-        // Original upgrades
-        const upgrades = {
-            1: { level: 0, maxLevel: 5, price: 10, basePrice: 10, name: '🎯 Усиленный клик', desc: 'Увеличивает силу клика на +1' },
-            2: { level: 0, maxLevel: 5, price: 50, basePrice: 50, name: '🤖 Авто-кликер', desc: 'Автоматически генерирует +1 человека/сек' },
-            3: { level: 0, maxLevel: 5, price: 100, basePrice: 100, name: '☢️ Радиация', desc: 'Увеличивает множитель на x0.5' },
-            4: { level: 0, maxLevel: 5, price: 250, basePrice: 250, name: '💣 Мега-бомба', desc: 'Критический урон x2 за клик' },
-            5: { level: 0, maxLevel: 5, price: 500, basePrice: 500, name: '🌟 Супер-режим', desc: 'Все бонусы x2' }
+        // === QUESTIONS BY DIFFICULTY ===
+        const questions = {
+            easy: [
+                { q: "Как называлась бомба, сброшенная на Хиросиму?", opts: ["Fat Man", "Little Boy", "Trinity"], correct: 1 },
+                { q: "В каком году закончилась Вторая мировая война?", opts: ["1943", "1944", "1945"], correct: 2 },
+                { q: "Что является символом радиоактивности?", opts: ["☢️", "☣️", "⚠️"], correct: 0 }
+            ],
+            medium: [
+                { q: "Какой город подвергся бомбардировке 9 августа 1945?", opts: ["Токио", "Киото", "Нагасаки", "Осака"], correct: 2 },
+                { q: "Какова была мощность Царь-бомбы?", opts: ["10 Мт", "25 Мт", "50 Мт", "100 Мт"], correct: 2 },
+                { q: "Где проходило первое ядерное испытание 'Trinity'?", opts: ["Невада", "Нью-Мексико", "Аризона", "Калифорния"], correct: 1 },
+                { q: "Какой изотоп использовался в бомбе 'Fat Man'?", opts: ["Уран-235", "Плутоний-239", "Торий-232", "Тритий"], correct: 1 },
+                { q: "В каком году была испытана Царь-бомба?", opts: ["1955", "1961", "1968", "1945"], correct: 1 }
+            ],
+            hard: [
+                { q: "Что означает аббревиатура 'МБР'?", opts: ["Межконтинентальная баллистическая ракета", "Малая боевая радиация", "Мощный боевой реактор", "Международный ядерный регламент"], correct: 0 },
+                { q: "Какое вещество используется в качестве замедлителя в ядерных реакторах?", opts: ["Вода", "Бетон", "Свинец", "Ртуть"], correct: 0 },
+                { q: "Какое событие произошло в 1986 году?", opts: ["Испытание Castle Bravo", "Авария на Чернобыльской АЭС", "Запуск Спутника", "Создание МАГАТЭ"], correct: 1 },
+                { q: "Сколько атомных бомб было применено в боевых действиях?", opts: ["0", "1", "2", "5"], correct: 2 },
+                { q: "Что такое 'ядерный зимний эффект'?", opts: ["Заморозка реактора", "Глобальное похолодание от ядерной войны", "Охлаждение бомбы", "Зимние испытания"], correct: 1 },
+                { q: "Какая страна первой создала атомную бомбу?", opts: ["СССР", "Великобритания", "США", "Германия"], correct: 2 },
+                { q: "Как назывался проект по созданию бомбы в США?", opts: ["Проект 'Манхэттен'", "Проект 'Аполлон'", "Проект 'Оппенгеймер'", "Проект 'Тринити'"], correct: 0 }
+            ]
         };
 
-        // Click on bomb
-        document.getElementById('bomb').addEventListener('click', function(e) {
-            clickCount++;
-            let gained = clickPower * multiplier * tempMultiplier;
-            
-            // Check for crit
-            if (ownedUpgrades.includes('crit1') && Math.random() < 0.1) {
-                gained *= 5;
-                showFloatingText(e.pageX, e.pageY, 'КРИТ! x5', '#ff0000');
+        // === SHOP DATA ===
+        function genUpgrades() {
+            const ups = [];
+            const cats = [
+                { t: 'click', n: 'Усиленный клик', d: '+{v} к силе клика', p: 70, v: 1.5 },
+                { t: 'click', n: 'Двойной заряд', d: 'x{v} к силе клика', p: 210, v: 0.15 },
+                { t: 'auto', n: 'Авто-сборщик', d: '+{v}/сек', p: 140, v: 1.2 },
+                { t: 'auto', n: 'Ядерный конвейер', d: '+{v}/сек', p: 350, v: 3.5 },
+                { t: 'mult', n: 'Радиация', d: 'x{v} к бонусам', p: 280, v: 0.08 },
+                { t: 'mult', n: 'Цепная реакция', d: 'x{v} к множителю', p: 560, v: 0.12 },
+                { t: 'crit', n: 'Точный прицел', d: '+{v}% шанс крита', p: 420, v: 1.8 },
+                { t: 'crit', n: 'Разрушитель', d: 'x{v} крит. урон', p: 840, v: 0.2 },
+                { t: 'combo', n: 'Комбо', d: 'Каждый 5-й клик x{v}', p: 1400, v: 0.05 },
+                { t: 'lucky', n: 'Удача', d: '+{v}% шанс x2', p: 2100, v: 3.5 }
+            ];
+            for(let i=0; i<50; i++) {
+                const c = cats[i%10], tier = Math.floor(i/10);
+                const bp = Math.floor(c.p * 1.9**tier * (1+i*0.12));
+                const bv = parseFloat((c.v * (1+tier*0.4) * (1+i*0.03)).toFixed(3));
+                ups.push({ id:`u${i}`, name:`${c.n} [${i+1}]`, desc:c.desc.replace('{v}', bv), bp, bv, level:0, max:10, type:c.t });
             }
-            
-            // Check for combo
-            if (ownedUpgrades.includes('combo1') && clickCount % 10 === 0) {
-                gained *= 3;
-                showFloatingText(e.pageX, e.pageY, 'КОМБО! x3', '#00ff00');
+            return ups;
+        }
+        const shopUps = genUpgrades();
+
+        // === EVOLUTION DATA ===
+        const branches = [
+            { id: 'uran', name: '🔬 УРАН', color: '#fbbf24', type: 'click' },
+            { id: 'plut', name: '☢️ ПЛУТОНИЙ', color: '#34d399', type: 'auto' },
+            { id: 'thermo', name: '💥 ТЕРМОЯД', color: '#f87171', type: 'mult' },
+            { id: 'synth', name: '🌌 СИНТЕЗ', color: '#60a5fa', type: 'crit' },
+            { id: 'entrop', name: '🧬 ЭНТРОПИЯ', color: '#c084fc', type: 'lucky' }
+        ];
+        let evoHexes = {};
+        branches.forEach((b, bi) => {
+            for(let i=0; i<20; i++) {
+                const cost = 10 + i * 5 + bi * 20;
+                evoHexes[`${b.id}-${i}`] = { id: `${b.id}-${i}`, branch: bi, index: i, cost, unlocked: false, type: b.type };
             }
-            
-            // Lucky upgrade
-            if (ownedUpgrades.includes('lucky1')) {
-                gained *= 1.5;
-            }
-            
-            // Mega click
-            if (ownedUpgrades.includes('mega1')) {
-                gained += 100;
-            }
-            
-            humans += gained;
-            
-            // Create click effect
-            showFloatingText(e.pageX, e.pageY, `+${Math.floor(gained)} 💀`, '#ffd700');
-            
-            // Create human with ketchup
-            createHuman(e.pageX, e.pageY);
-            
-            updateDisplay();
-            checkWin();
-            updateShop();
         });
 
-        function showFloatingText(x, y, text, color) {
-            const effect = document.createElement('div');
-            effect.className = 'click-effect';
-            effect.textContent = text;
-            effect.style.left = x + 'px';
-            effect.style.top = y + 'px';
-            effect.style.color = color;
-            document.body.appendChild(effect);
-            setTimeout(() => effect.remove(), 1000);
+        function getEvoCost() { return evoHexes[`${branches[0].id}-${evolutionUnlocked}`]?.cost || 100; }
+        function applyEvo(hex) {
+            switch(hex.type) {
+                case 'click': clickPower += 5; break;
+                case 'auto': autoIncome += 3; break;
+                case 'mult': multiplier += 0.15; break;
+                case 'crit': critChance += 2; break;
+                case 'lucky': luckyChance += 2; break;
+            }
         }
 
-        function createHuman(x, y) {
-            const human = document.createElement('div');
-            human.className = 'human';
-            human.textContent = '🧑';
-            human.style.left = (x + Math.random() * 100 - 50) + 'px';
-            human.style.top = (y + Math.random() * 100 - 50) + 'px';
-            
-            const ketchup = document.createElement('div');
-            ketchup.className = 'ketchup-splash';
-            ketchup.style.left = '20px';
-            ketchup.style.top = '20px';
-            human.appendChild(ketchup);
-            
-            document.body.appendChild(human);
-            setTimeout(() => human.remove(), 2000);
-        }
-
+        // === CORE FUNCTIONS ===
+        function getCurrentPrice(up) { return Math.floor(up.bp * 1.75**up.level); }
         function buyUpgrade(id) {
-            const upgrade = upgrades[id];
-            if (upgrade.level >= upgrade.maxLevel) return;
-            if (humans < upgrade.price) return;
-            
-            humans -= upgrade.price;
-            upgrade.level++;
-            upgrade.price = Math.floor(upgrade.basePrice * Math.pow(1.5, upgrade.level));
-            
-            switch(id) {
-                case 1: clickPower += 1; break;
-                case 2: autoClick += 1; break;
-                case 3: multiplier += 0.5; break;
-                case 4: clickPower *= 2; break;
-                case 5: multiplier *= 2; break;
-            }
-            
-            updateDisplay();
-            checkWin();
+            const up = shopUps.find(u => u.id === id);
+            if(!up || up.level >= up.max) return;
+            const price = getCurrentPrice(up);
+            if(humans < price) { sayMerchant("Недостаточно людей, друг мой."); return; }
+            humans -= price; up.level++;
+            switch(up.type) { case 'click': clickPower += up.bv; break; case 'auto': autoIncome += up.bv; break; case 'mult': multiplier += up.bv; break; case 'crit': critChance += up.bv; break; case 'combo': comboMult += up.bv; break; case 'lucky': luckyChance += up.bv; break; }
+            upgradesBought++; updateUI(); renderShop(); sayMerchant("Отличная покупка!"); checkDestroy();
+        }
+        function buySkin(id) { if(ownedSkins.includes(id)) { equipSkin(id); return; } const s = bombSkins.find(x=>x.id===id); if(!s || humans < s.price) { sayMerchant("Не хватает людей."); return; } humans -= s.price; ownedSkins.push(id); equipSkin(id); updateUI(); renderShop(); sayMerchant("Ха-ха! Отличный выбор!"); }
+        function equipSkin(id) { equippedSkin = id; document.getElementById('bomb').className = `bomb ${id}`; renderShop(); }
+        function buyMega() { if(humans >= 500000000) { humans -= 500000000; bombSkins.forEach(s => !ownedSkins.includes(s.id) && ownedSkins.push(s.id)); shopUps.forEach(u => { while(u.level < u.max) { u.level++; switch(u.type) { case 'click': clickPower+=u.bv; break; case 'auto': autoIncome+=u.bv; break; case 'mult': multiplier+=u.bv; break; case 'crit': critChance+=u.bv; break; case 'combo': comboMult+=u.bv; break; case 'lucky': luckyChance+=u.bv; break; } upgradesBought++; } }); sayMerchant("МЕГА! Легенда!"); updateUI(); renderShop(); checkDestroy(); } else { sayMerchant("Нужно 500 000 000 💀."); } }
+
+        // === CLICK HANDLER WITH KETCHUP ===
+        document.getElementById('bombWrap').addEventListener('click', (e) => {
+            clickCount++; let g = clickPower * multiplier * tempBoost;
+            if(critChance > 0 && Math.random()*100 < critChance) { g *= critMult; spawnFloat(e.pageX, e.pageY, `КРИТ!`, '#ff4444'); }
+            if(comboTrigger > 0 && clickCount % comboTrigger === 0) { g *= comboMult; spawnFloat(e.pageX, e.pageY, `КОМБО!`, '#00ff00'); }
+            if(luckyChance > 0 && Math.random()*100 < luckyChance) { g *= 2; spawnFloat(e.pageX, e.pageY, `УДАЧА!`, '#ffd700'); }
+            humans += g; spawnFloat(e.pageX, e.pageY, `+${Math.floor(g).toLocaleString()} 💀`, '#fff'); spawnHumanWithKetchup(e.pageX, e.pageY); updateUI(); checkDestroy();
+        });
+
+        function spawnFloat(x,y,t,c) { const el = document.createElement('div'); el.className='float-text'; el.textContent=t; el.style.left=x+'px'; el.style.top=y+'px'; el.style.color=c; document.body.appendChild(el); setTimeout(()=>el.remove(), 1000); }
+        
+        function spawnHumanWithKetchup(x,y) {
+            const h = document.createElement('div');
+            h.className = 'human';
+            h.innerHTML = '🧑<div class="ketchup"></div>';
+            h.style.left = (x + Math.random()*80 - 40) + 'px';
+            h.style.top = (y + Math.random()*80 - 40) + 'px';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 2000);
         }
 
-        function buyShopUpgrade(upgradeId) {
-            if (ownedUpgrades.includes(upgradeId)) return;
+        function sayMerchant(t=null) { const t2 = t || phrases[Math.floor(Math.random()*phrases.length)]; const el = document.getElementById('merchantText'); if(el) { el.style.opacity=0; setTimeout(()=>{el.textContent=t2; el.style.opacity=1;},150); } }
+
+        function checkDestroy() {
+            const allUps = upgradesBought >= 500;
+            const allEvo = evolutionUnlocked >= 100;
+            const btn = document.getElementById('destroyBtn');
+            if(allUps && allEvo) { btn.style.display = 'flex'; } else { btn.style.display = 'none'; }
+        }
+
+        function updateUI() {
+            document.getElementById('humans').textContent = Math.floor(humans).toLocaleString();
+            document.getElementById('iq').textContent = iqPoints;
+            document.getElementById('statClick').textContent = (clickPower*multiplier*tempBoost).toFixed(1);
+            document.getElementById('statAuto').textContent = (autoIncome*multiplier*tempBoost).toFixed(1);
+            document.getElementById('statMult').textContent = `x${(multiplier*tempBoost).toFixed(2)}`;
+            document.getElementById('statProg').textContent = `${upgradesBought}/500`;
+            document.getElementById('evoCost').textContent = getEvoCost();
+        }
+
+        // === SHOP RENDER ===
+        function renderShop() {
+            document.getElementById('upgrades').innerHTML = shopUps.map(u => {
+                const mx = u.level >= u.max, price = getCurrentPrice(u), locked = !mx && humans < price;
+                const seed = (u.id.charCodeAt(1)*7 + u.level*13)%100, disc = !mx && seed < 18;
+                const fp = disc ? Math.floor(price*0.85) : price;
+                return `<div class="item-card ${mx?'maxed':locked?'locked':''}" onclick="${mx||locked?'':`buyUpgrade('${u.id}')`}">
+                    ${disc?'<div class="discount">-15%</div>':''}
+                    ${mx?'<div class="item-badge">МАКС</div>':''}
+                    <div class="item-icon">⚡</div><div class="item-name">${u.name}</div><div class="item-desc">${u.desc}</div>
+                    <div class="item-meta"><div class="item-level">Ур. ${u.level}/${u.max}</div><div class="item-price">${mx?'✅':fp.toLocaleString()+' 💀'}</div></div>
+                </div>`;
+            }).join('');
+            document.getElementById('skins').innerHTML = bombSkins.map(s => {
+                const own = ownedSkins.includes(s.id), eq = equippedSkin===s.id, lock = !own && humans < s.price;
+                return `<div class="item-card ${own?(eq?'maxed':'owned'):lock?'locked':''}" onclick="${own?`equipSkin('${s.id}')`:`buySkin('${s.id}')`}">
+                    ${own?`<div class="item-badge">${eq?'ВЫБРАН':'КУПЛЕН'}</div>`:''}
+                    <div class="item-icon" style="font-size:45px;">${s.icon}</div><div class="item-name">${s.name}</div><div class="item-desc">${s.desc}</div>
+                    <div class="item-meta"><div class="item-level">Скин</div><div class="item-price">${own?'—':s.price.toLocaleString()+' 💀'}</div></div>
+                </div>`;
+            }).join('');
+            document.getElementById('special').innerHTML = `<div class="item-card" onclick="buyMega()" style="grid-column:1/-1;text-align:center;padding:30px;background:linear-gradient(145deg,rgba(255,215,0,0.12),rgba(255,215,0,0.03));border:2px solid var(--gold);">
+                <div class="item-icon" style="font-size:60px;">👑</div><div class="item-name" style="font-size:1.8em;">МЕГА ПАКЕТ</div><div class="item-desc" style="font-size:1em;">Все скины + 50 улучшений до максимума</div><div class="item-price" style="font-size:1.4em;">500 000 000 💀</div>
+            </div>`;
+        }
+
+        function openShop() { document.getElementById('shopOverlay').classList.add('active'); switchShopTab(activeShopTab); sayMerchant(); renderShop(); }
+        function closeShop() { document.getElementById('shopOverlay').classList.remove('active'); }
+        function switchShopTab(tab) { activeShopTab = tab; document.querySelectorAll('#shopOverlay .catalog').forEach(c=>c.classList.remove('active')); document.querySelectorAll('#shopOverlay .nav-btn').forEach(b=>b.classList.remove('active')); document.getElementById(tab).classList.add('active'); event.target.classList.add('active'); renderShop(); }
+
+        // === QUEST SYSTEM ===
+        function openQuests() { document.getElementById('questOverlay').classList.add('active'); switchQuestTab('easy', document.querySelector('.quest-tab.easy')); renderQuests(); }
+        function closeQuests() { document.getElementById('questOverlay').classList.remove('active'); }
+        function switchQuestTab(tab, el) { activeQuestTab = tab; document.querySelectorAll('.quest-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderQuests(); }
+
+        function renderQuests() {
+            const list = document.getElementById('questList');
+            const qs = questions[activeQuestTab];
+            const reward = activeQuestTab === 'easy' ? 3 : (activeQuestTab === 'medium' ? 5 : 7);
+            const completed = JSON.parse(localStorage.getItem(`quest_${activeQuestTab}`) || 'false');
             
-            const upgrade = shopUpgrades.find(u => u.id === upgradeId);
-            if (!upgrade || humans < upgrade.price) {
-                sayMerchantPhrase("Недостаточно денег, друг мой!");
-                return;
-            }
-            
-            humans -= upgrade.price;
-            ownedUpgrades.push(upgradeId);
-            
-            // Apply upgrade
-            switch(upgrade.type) {
-                case 'click': clickPower *= upgrade.value; break;
-                case 'auto': autoClick += upgrade.value; break;
-                case 'mult': multiplier *= upgrade.value; break;
-                case 'temp': activateTempBoost(upgrade.value); break;
-            }
-            
-            sayMerchantPhrase("Отличная покупка! Не пожалеешь!");
-            updateDisplay();
-            updateShop();
-        }
-
-        function activateTempBoost(seconds) {
-            tempMultiplier = 2;
-            sayMerchantPhrase("Временный буст активирован!");
-            setTimeout(() => {
-                tempMultiplier = 1;
-                updateDisplay();
-            }, seconds * 1000);
-        }
-
-        function buySkin(skinId) {
-            if (ownedSkins.includes(skinId)) {
-                equipSkin(skinId);
-                return;
-            }
-            
-            const skin = bombSkins.find(s => s.id === skinId);
-            if (!skin || humans < skin.price) {
-                sayMerchantPhrase("Недостаточно денег, незнакомец!");
-                return;
-            }
-            
-            humans -= skin.price;
-            ownedSkins.push(skinId);
-            equipSkin(skinId);
-            sayMerchantPhrase("Отличный выбор! Ха-ха-ха!");
-            updateShop();
-        }
-
-        function equipSkin(skinId) {
-            equippedSkin = skinId;
-            changeSkin(skinId);
-            updateShop();
-        }
-
-        function changeSkin(skinId) {
-            currentSkin = skinId;
-            const bomb = document.getElementById('bombSkin');
-            bomb.className = 'bomb ' + skinId;
-            document.getElementById('skinSelect').value = skinId;
-        }
-
-        // SHOP FUNCTIONS
-        function openShop() {
-            document.getElementById('shopOverlay').style.display = 'flex';
-            renderSkins();
-            renderPowerups();
-            renderSpecial();
-            updateShop();
-            sayMerchantPhrase();
-        }
-
-        function closeShop() {
-            document.getElementById('shopOverlay').style.display = 'none';
-        }
-
-        function closeShopOnOverlay(event) {
-            if (event.target === event.currentTarget) {
-                closeShop();
-            }
-        }
-
-        function sayMerchantPhrase(customPhrase = null) {
-            const phrase = customPhrase || merchantPhrases[Math.floor(Math.random() * merchantPhrases.length)];
-            document.getElementById('merchantText').textContent = phrase;
-        }
-
-        function showTab(tabName) {
-            // Update tabs
-            document.querySelectorAll('.shop-tab').forEach(tab => tab.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            // Update sections
-            document.querySelectorAll('.catalog-section').forEach(section => section.classList.remove('active'));
-            document.getElementById(tabName).classList.add('active');
-        }
-
-        function renderSkins() {
-            const container = document.getElementById('skins');
-            container.innerHTML = '';
-            
-            bombSkins.forEach(skin => {
-                const isOwned = ownedSkins.includes(skin.id);
-                const isEquipped = equippedSkin === skin.id;
-                const hasDiscount = Math.random() < 0.3; // 30% chance for discount
-                const discountPrice = Math.floor(skin.price * 0.7);
-                
-                const item = document.createElement('div');
-                item.className = `skin-item ${isOwned ? 'owned' : ''} ${isEquipped ? 'equipped' : ''}`;
-                item.innerHTML = `
-                    ${hasDiscount && !isOwned ? '<div class="discount-badge">-30%</div>' : ''}
-                    <div class="skin-preview">${skin.icon}</div>
-                    <div class="skin-name">${skin.name}</div>
-                    <div style="font-size: 0.8em; margin: 5px 0;">${skin.desc}</div>
-                    <div class="skin-price ${hasDiscount && !isOwned ? 'discount' : ''}">
-                        ${isOwned ? (isEquipped ? '✓ ЭКИПИРОВАНО' : '✓ КУПЛЕНО') : 
-                          (hasDiscount ? `${discountPrice} 💀` : `${skin.price} 💀`)}
+            list.innerHTML = `
+                <div class="quest-item ${completed ? 'completed' : ''}">
+                    <div class="quest-info">
+                        <h4>${activeQuestTab === 'easy' ? '🟢 Лёгкая викторина' : activeQuestTab === 'medium' ? '🟡 Средняя викторина' : '🔴 Сложная викторина'}</h4>
+                        <p>${qs.length} вопросов про ядерные бомбы</p>
                     </div>
-                `;
-                item.onclick = () => {
-                    if (isOwned) {
-                        equipSkin(skin.id);
-                    } else {
-                        const price = hasDiscount ? discountPrice : skin.price;
-                        if (humans >= price) {
-                            humans -= price;
-                            ownedSkins.push(skin.id);
-                            equipSkin(skin.id);
-                            sayMerchantPhrase("Отличный выбор! Ха-ха-ха!");
-                            updateShop();
-                            updateDisplay();
-                        } else {
-                            sayMerchantPhrase("Недостаточно денег, друг мой!");
-                        }
-                    }
-                };
-                container.appendChild(item);
-            });
-        }
-
-        function renderPowerups() {
-            const container = document.getElementById('powerups');
-            container.innerHTML = '';
-            
-            shopUpgrades.forEach(upgrade => {
-                const isOwned = ownedUpgrades.includes(upgrade.id);
-                const canAfford = humans >= upgrade.price;
-                
-                const item = document.createElement('div');
-                item.className = `upgrade-item ${isOwned ? 'owned' : ''} ${!canAfford && !isOwned ? 'disabled' : ''}`;
-                item.innerHTML = `
-                    <div class="upgrade-name">${upgrade.name}</div>
-                    <div class="upgrade-desc">${upgrade.desc}</div>
-                    <div class="upgrade-cost">${isOwned ? '✓ КУПЛЕНО' : `${upgrade.price} 💀`}</div>
-                `;
-                if (!isOwned) {
-                    item.onclick = () => buyShopUpgrade(upgrade.id);
-                }
-                container.appendChild(item);
-            });
-        }
-
-        function renderSpecial() {
-            const container = document.getElementById('special');
-            container.innerHTML = `
-                <div class="upgrade-item" onclick="buyMegaPack()" style="text-align: center; padding: 30px;">
-                    <div class="upgrade-name" style="font-size: 1.5em;">🎁 МЕГА ПАКЕТ</div>
-                    <div class="upgrade-desc">Все скины + все улучшения</div>
-                    <div class="upgrade-cost" style="font-size: 1.3em;">10000 💀</div>
-                </div>
-                <div class="upgrade-item" onclick="resetGame()" style="text-align: center; padding: 30px; border-color: #ff4444;">
-                    <div class="upgrade-name" style="font-size: 1.5em; color: #ff4444;">🔄 СБРОСИТЬ ИГРУ</div>
-                    <div class="upgrade-desc">Начать заново</div>
+                    <div class="quest-reward">
+                        <span>🧠 +${reward} очков</span>
+                        <button class="quest-btn-start" ${completed ? 'disabled' : ''} onclick="startQuiz('${activeQuestTab}')">${completed ? '✅ Пройдено' : 'Начать'}</button>
+                    </div>
                 </div>
             `;
         }
 
-        function buyMegaPack() {
-            if (humans >= 10000) {
-                humans -= 10000;
-                bombSkins.forEach(skin => {
-                    if (!ownedSkins.includes(skin.id)) ownedSkins.push(skin.id);
-                });
-                shopUpgrades.forEach(upgrade => {
-                    if (!ownedUpgrades.includes(upgrade.id)) ownedUpgrades.push(upgrade.id);
-                });
-                sayMerchantPhrase("МЕГА ПОКУПКА! Ты теперь легенда!");
-                updateDisplay();
-                updateShop();
-            } else {
-                sayMerchantPhrase("Недостаточно денег на мега пакет!");
-            }
+        // === QUIZ LOGIC ===
+        let currentQuiz = null, currentQIndex = 0, quizScore = 0;
+
+        function startQuiz(difficulty) {
+            currentQuiz = questions[difficulty].map(q => ({...q, answered: false}));
+            currentQIndex = 0;
+            quizScore = 0;
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('quizResult').classList.remove('show');
+            document.getElementById('quizModal').classList.add('active');
+            showQuestion();
         }
 
-        function resetGame() {
-            if (confirm('Точно сбросить весь прогресс?')) {
-                location.reload();
-            }
+        function showQuestion() {
+            const q = currentQuiz[currentQIndex];
+            document.getElementById('quizProgress').textContent = `Вопрос ${currentQIndex+1}/${currentQuiz.length}`;
+            document.getElementById('quizQ').textContent = q.q;
+            document.getElementById('quizOpts').innerHTML = q.opts.map((o, i) => 
+                `<div class="quiz-opt" onclick="answerQuiz(${i}, ${q.correct})">${o}</div>`
+            ).join('');
+            document.getElementById('quizFeedback').textContent = '';
+            document.getElementById('quizNext').style.display = 'none';
         }
 
-        function updateShop() {
-            if (document.getElementById('shopOverlay').style.display === 'flex') {
-                renderSkins();
-                renderPowerups();
-            }
-        }
-
-        function updateDisplay() {
-            document.getElementById('humans').textContent = Math.floor(humans);
-            document.getElementById('clickPower').textContent = clickPower;
-            document.getElementById('autoClick').textContent = autoClick;
-            document.getElementById('multiplier').textContent = (multiplier * tempMultiplier).toFixed(1);
+        function answerQuiz(selected, correct) {
+            const opts = document.querySelectorAll('.quiz-opt');
+            opts.forEach(o => o.classList.add('disabled'));
+            const fb = document.getElementById('quizFeedback');
             
-            // Update original upgrades
-            for (let i = 1; i <= 5; i++) {
-                const upg = upgrades[i];
-                const el = document.getElementById(`upgrade${i}`);
-                if (el) {
-                    document.getElementById(`price${i}`).textContent = upg.price;
-                    document.getElementById(`level${i}`).textContent = upg.level;
-                    
-                    if (upg.level >= upg.maxLevel) {
-                        el.classList.add('maxed');
-                        el.classList.remove('disabled');
-                    } else if (humans < upg.price) {
-                        el.classList.add('disabled');
-                        el.classList.remove('maxed');
-                    } else {
-                        el.classList.remove('maxed', 'disabled');
+            if(selected === correct) {
+                opts[selected].classList.add('correct');
+                fb.textContent = '✅ Правильно!';
+                fb.className = 'quiz-feedback correct';
+                quizScore++;
+            } else {
+                opts[selected].classList.add('wrong');
+                opts[correct].classList.add('correct');
+                fb.innerHTML = `❌ Неверно. Правильный ответ: <b>${opts[correct].textContent}</b>`;
+                fb.className = 'quiz-feedback wrong';
+            }
+            document.getElementById('quizNext').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if(currentQIndex < currentQuiz.length) {
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quizContent').style.display = 'none';
+            const result = document.getElementById('quizResult');
+            result.classList.add('show');
+            document.getElementById('quizScore').textContent = `Правильных ответов: ${quizScore} из ${currentQuiz.length}`;
+            
+            const reward = quizScore; // 1 point per correct answer
+            iqPoints += reward;
+            document.getElementById('quizReward').textContent = `🎁 Награда: +${reward} 🧠`;
+            
+            localStorage.setItem(`quest_${activeQuestTab}`, 'true');
+            updateUI();
+            renderQuests();
+            checkDestroy();
+        }
+
+        function closeQuiz() { document.getElementById('quizModal').classList.remove('active'); }
+
+        // === EVOLUTION RENDER ===
+        function renderEvo() {
+            const container = document.getElementById('evoBranches');
+            container.innerHTML = '';
+            branches.forEach((b, bi) => {
+                const branchDiv = document.createElement('div');
+                branchDiv.className = 'evo-branch';
+                branchDiv.innerHTML = `<div class="evo-branch-title" style="color:${b.color}">${b.name}</div>`;
+                for(let i=0; i<20; i++) {
+                    const hex = evoHexes[`${b.id}-${i}`];
+                    const canUnlock = i === 0 || evoHexes[`${b.id}-${i-1}`]?.unlocked;
+                    const locked = !canUnlock;
+                    const cls = hex.unlocked ? 'purchased' : (locked ? 'locked' : 'available');
+                    branchDiv.innerHTML += `<div class="hex ${cls}" onclick="${locked ? '' : `openQuest('${hex.id}')`}" title="${hex.unlocked ? 'Изучено' : `Стоимость: ${hex.cost} 🧠`}"><div class="hex-inner">${i+1}</div></div>`;
+                    if(i < 19) {
+                        const connCls = hex.unlocked ? 'active' : (locked ? 'locked' : '');
+                        branchDiv.innerHTML += `<div class="evo-connector ${connCls}"></div>`;
                     }
                 }
-            }
+                container.appendChild(branchDiv);
+            });
+            document.getElementById('evoProg').textContent = `${evolutionUnlocked}/100`;
         }
 
-        function checkWin() {
-            let allMaxed = true;
-            for (let i = 1; i <= 5; i++) {
-                if (upgrades[i].level < upgrades[i].maxLevel) {
-                    allMaxed = false;
-                    break;
-                }
+        function openEvo() { document.getElementById('evoOverlay').classList.add('active'); renderEvo(); }
+        function closeEvo() { document.getElementById('evoOverlay').classList.remove('active'); }
+
+        // === AUTO INCOME ===
+        setInterval(() => { if(autoIncome>0) { humans += autoIncome*multiplier*tempBoost; updateUI(); checkDestroy(); } }, 1000);
+        setInterval(() => { if(document.getElementById('shopOverlay').classList.contains('active')) sayMerchant(); }, 5000);
+        document.getElementById('shopOverlay').addEventListener('click', e => e.target.id==='shopOverlay' && closeShop());
+        document.getElementById('questOverlay').addEventListener('click', e => e.target.id==='questOverlay' && closeQuests());
+        document.getElementById('evoOverlay').addEventListener('click', e => e.target.id==='evoOverlay' && closeEvo());
+
+        // === UNIVERSE DESTRUCTION ===
+        function startDestruction() {
+            const screen = document.getElementById('universeScreen');
+            screen.classList.add('active');
+            for(let i=0; i<300; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random()*100 + '%';
+                star.style.top = Math.random()*100 + '%';
+                star.style.animation = `twinkle ${Math.random()*3+1}s infinite`;
+                star.style.animationDelay = Math.random()*2 + 's';
+                star.style.width = star.style.height = Math.random()*4+1 + 'px';
+                screen.appendChild(star);
             }
-            
-            if (allMaxed && ownedUpgrades.length >= 5) {
-                document.getElementById('winScreen').style.display = 'flex';
-            }
+            setTimeout(() => {
+                const flash = document.createElement('div');
+                flash.style.cssText = 'position:absolute; top:50%; left:50%; width:50px; height:50px; background:#fff; border-radius:50%; transform:translate(-50%,-50%); animation: explosion 3s ease-out forwards; z-index:5;';
+                screen.appendChild(flash);
+                const wave = document.createElement('div');
+                wave.style.cssText = 'position:absolute; top:50%; left:50%; width:50px; height:50px; border:5px solid #ff4444; border-radius:50%; transform:translate(-50%,-50%); animation: shockwave 4s ease-out forwards; z-index:4;';
+                screen.appendChild(wave);
+                document.querySelectorAll('.star').forEach((star, i) => {
+                    setTimeout(() => {
+                        star.style.transition = 'all 1s';
+                        star.style.opacity = '0';
+                        star.style.transform = `scale(${Math.random()*5+2})`;
+                        star.style.background = ['#ff4444', '#ff8800', '#ffdd00', '#fff'][Math.floor(Math.random()*4)];
+                    }, i * 10);
+                });
+                setTimeout(() => {
+                    const txt = document.createElement('div');
+                    txt.className = 'destroy-text';
+                    txt.innerHTML = 'ВСЕЛЕННАЯ УНИЧТОЖЕНА<br><span style="font-size:0.4em; color:#aaa;">Конец игры. Вы достигли абсолютной власти.</span>';
+                    screen.appendChild(txt);
+                    setTimeout(() => txt.classList.add('show'), 100);
+                }, 3500);
+                setTimeout(() => {
+                    screen.style.transition = 'background 2s';
+                    screen.style.background = '#000';
+                    document.querySelectorAll('.star').forEach(s => s.remove());
+                }, 5000);
+            }, 2000);
         }
 
-        // Auto-clicker
-        setInterval(() => {
-            if (autoClick > 0) {
-                const gained = autoClick * multiplier * tempMultiplier;
-                humans += gained;
-                updateDisplay();
-                checkWin();
-            }
-        }, 1000);
-
-        // Generate original upgrades list
-        function generateUpgradesList() {
-            const container = document.getElementById('upgradesList');
-            container.innerHTML = '';
-            for (let i = 1; i <= 5; i++) {
-                const upg = upgrades[i];
-                const div = document.createElement('div');
-                div.className = 'upgrade';
-                div.id = `upgrade${i}`;
-                div.onclick = () => buyUpgrade(i);
-                div.innerHTML = `
-                    <h3>${upg.name}</h3>
-                    <p>${upg.desc}</p>
-                    <p class="price">Цена: <span id="price${i}">${upg.price}</span> 💀</p>
-                    <p class="level">Уровень: <span id="level${i}">${upg.level}</span>/${upg.maxLevel}</p>
-                `;
-                container.appendChild(div);
-            }
-        }
-
-        // Initialize
-        generateUpgradesList();
-        updateDisplay();
-
-        // Random merchant phrases when shop is open
-        setInterval(() => {
-            if (document.getElementById('shopOverlay').style.display === 'flex') {
-                sayMerchantPhrase();
-            }
-        }, 5000);
+        // === INIT ===
+        updateUI(); renderShop(); renderEvo(); renderQuests();
     </script>
 </body>
 </html>
